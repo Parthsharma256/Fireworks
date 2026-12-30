@@ -47,6 +47,23 @@ export function drawframe(ctx) {
     ctx.fillStyle = '#18191f';
     ctx.fillRect(sc - 4, ledgey, 8, 3);
   }
+  for (const sm of state.smokes) {
+    if ((sm.life & 1) === 0) {
+      ctx.fillStyle = '#6c758d';
+      ctx.fillRect(Math.round(sm.x), Math.round(sm.y), 2, 2);
+    }
+  }
+
+  for (const s of state.shells) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round(s.x), Math.round(s.y), 2, 2);
+  }
+
+  for (const sp of state.sparks) {
+    ctx.fillStyle = sp.life < 8 && (state.tick & 1) ? '#ffffff' : sp.col;
+    ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.life > 32 ? 2 : 1, sp.life > 32 ? 2 : 1);
+  }
+
 
   ctx.restore();
   if (state.tick % 10 === 0) {

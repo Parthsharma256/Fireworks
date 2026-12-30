@@ -2,12 +2,31 @@ export const cw = 280;
 export const ch = 196;
 export const ledgey = 166;
 
+export const palettes = {
+  multi: ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0', '#c77dff', '#ffffff'],
+  gold: ['#fff3b0', '#ffd166', '#ff9f1c', '#ffffff'],
+  red: ['#ff3b30', '#ff6b6b', '#ffd166', '#ffffff'],
+  cyan: ['#4cc9f0', '#72efdd', '#90e0ef', '#ffffff'],
+  lime: ['#80ed99', '#38b000', '#d9ed92', '#ffffff'],
+  pink: ['#ff70a6', '#ff9770', '#ffccd5', '#ffffff'],
+};
+
 export const state = {
+  curcol: 'multi',
+  curshape: 'star',
+  windval: 1,
   tick: 0,
   shakepow: 0,
   skyflash: 0,
+  shells: [],
   sparks: [],
+  smokes: [],
   scorches: [],
   stars: [],
   buildings: [],
 };
+
+export function pickcol(mix) {
+  const p = palettes[mix] || palettes.multi;
+  return p[Math.floor(Math.random() * p.length)];
+}

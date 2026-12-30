@@ -1,0 +1,78 @@
+import { ch, state, pickcol } from './config.js';
+
+export function spawnexplosion(x, y, colmix, shape, big) {
+  const cnt = big ? 76 : 48;
+  state.skyflash = Math.min(0.55, state.skyflash + (big ? 0.35 : 0.2));
+  state.shakepow = Math.min(8, state.shakepow + (big ? 5 : 2.5));
+
+  for (let i = 0; i < 5; i++) {
+    state.smokes.push({
+      x: x + (Math.random() - 0.5) * 10,
+      y: y + (Math.random() - 0.5) * 10,
+      vx: (Math.random() - 0.5) * 0.2,
+      vy: -0.15 - Math.random() * 0.15,
+      life: 36 + Math.random() * 20,
+    });
+  }
+
+  for (let i = 0; i < cnt; i++) {
+    const a = shape === 'ring' ? (i / cnt) * Math.PI * 2 : Math.random() * Math.PI * 2;
+    let spd = shape === 'ring' ? (big ? 2.2 : 1.7) : 0.5 + Math.random() * (big ? 2.7 : 2.0);
+    state.sparks.push({
+      x,
+      y,
+      vx: Math.cos(a) * spd,
+      vy: Math.sin(a) * spd,
+      col: pickcol(colmix),
+      life: 42 + Math.floor(Math.random() * 24),
+      g: 0.028,
+      trail: Math.random() > 0.45,
+      crackle: big && Math.random() < 0.25,
+    });
+  }
+}
+
+export function updatesim() {
+  state.tick++;
+  if (state.skyflash > 0) state.skyflash = Math.max(0, state.skyflash - 0.02);
+  if (state.shakepow > 0.1) state.shakepow *= 0.84;
+  else state.shakepow = 0;
+  for (let i = state.shells.length - 1; i >= 0; i--) {
+    const s = state.shells[i];
+    s.x += s.vx + state.windval * 0.015;
+    s.y += s.vy;
+    s.vy += 0.045;
+    s.life--;
+    if (state.tick % 2 === 0) {
+      state.sparks.push({ x: s.x, y: s.y, vx: (Math.random() - 0.5) * 0.3, vy: 0.3, col: '#ffd166', life: 12, g: 0.02, trail: false });
+    }
+    if (s.life <= 0 || s.vy >= 0.2) {
+      spawnexplosion(s.x, s.y, s.col, s.shape, s.big);
+      state.shells.splice(i, 1);
+    }
+  }
+
+  for (let i = state.sparks.length - 1; i >= 0; i--) {
+    const sp = state.sparks[i];
+    sp.x += sp.vx + state.windval * 0.012;
+    sp.y += sp.vy;
+    sp.vx *= 0.985;
+    sp.vy += sp.g;
+    sp.life--;
+    if (sp.crackle && sp.life === 8) {
+      for (let k = 0; k < 4; k++) {
+        const a = Math.random() * 6.28;
+        state.sparks.push({ x: sp.x, y: sp.y, vx: Math.cos(a) * 1.1, vy: Math.sin(a) * 1.1, col: '#ffffff', life: 10, g: 0.03, trail: false });
+      }
+    }
+    if (sp.life <= 0 || sp.y > ch) state.sparks.splice(i, 1);
+  }
+
+  for (let i = state.smokes.length - 1; i >= 0; i--) {
+    const sm = state.smokes[i];
+    sm.x += sm.vx + state.windval * 0.02;
+    sm.y += sm.vy;
+    sm.life--;
+    if (sm.life <= 0) state.smokes.splice(i, 1);
+  }
+}
