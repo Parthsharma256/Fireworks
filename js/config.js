@@ -12,12 +12,15 @@ export const palettes = {
 };
 
 export const state = {
+  curtool: 'light',
   curcol: 'multi',
   curshape: 'star',
   windval: 1,
+  dudpct: 10,
   tick: 0,
   shakepow: 0,
   skyflash: 0,
+  props: [],
   shells: [],
   sparks: [],
   smokes: [],

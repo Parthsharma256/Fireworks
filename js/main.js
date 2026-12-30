@@ -22,10 +22,46 @@ function cvspt(ev) {
 cvs.addEventListener('pointerdown', (ev) => {
   if (ev.button === 2) return;
   const pt = cvspt(ev);
-  if (pt.y < ledgey - 10) {
-    spawnexplosion(pt.x, pt.y, state.curcol, state.curshape, false);
-    setstatus('boom!!');
+  if (state.curtool === 'light') {
+    let hit = false;
+
+    if (!hit && pt.y < ledgey - 10) {
+      spawnexplosion(pt.x, pt.y, state.curcol, state.curshape, false);
+      setstatus('boom!!');
+    }
+    return;
   }
+  if (state.curtool === 'erase') {
+    const idx = state.props.findIndex((p) => Math.hypot(p.x - pt.x, p.y - 6 - pt.y) < 16);
+    if (idx >= 0) {
+      const gone = state.props.splice(idx, 1)[0];
+      setstatus('removed ' + gone.type);
+    }
+    return;
+  }
+  const px = Math.max(18, Math.min(cw - 18, pt.x));
+  state.props.push({ type: state.curtool, x: px, y: ledgey, col: state.curcol, shape: state.curshape, state: 'ready', timer: 0 });
+  if (state.props.length > 28) state.props.shift();
+  setstatus('put a ' + state.curtool + ' on the ledge');
+});
+
+cvs.addEventListener('contextmenu', (ev) => {
+  ev.preventDefault();
+  const pt = cvspt(ev);
+  const idx = state.props.findIndex((p) => Math.hypot(p.x - pt.x, p.y - 6 - pt.y) < 16);
+  if (idx >= 0) {
+    state.props.splice(idx, 1);
+    setstatus('removed it');
+  }
+});
+
+document.querySelectorAll('#toolgrid .tbtn').forEach((b) => {
+  b.addEventListener('click', () => {
+    state.curtool = b.dataset.tool;
+    document.querySelectorAll('#toolgrid .tbtn').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+    setstatus('using ' + state.curtool);
+  });
 });
 
 function loop() {
@@ -36,6 +72,6 @@ function loop() {
 
 window.onload = function () {
   initscene();
-  setstatus('click the night sky to test bursts!!');
+  setstatus('place fireworks on the ledge and light them!!');
   loop();
 };
