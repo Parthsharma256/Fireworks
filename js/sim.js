@@ -15,18 +15,43 @@ export function spawnexplosion(x, y, colmix, shape, big) {
     });
   }
 
+  if (shape === 'smiley') {
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2;
+      state.sparks.push({ x, y, vx: Math.cos(a) * 1.7, vy: Math.sin(a) * 1.7, col: '#ffd166', life: 48, g: 0.015, trail: true });
+    }
+    state.sparks.push({ x: x - 5, y: y - 4, vx: -0.35, vy: -0.3, col: '#ffffff', life: 52, g: 0.01, trail: false });
+    state.sparks.push({ x: x + 5, y: y - 4, vx: 0.35, vy: -0.3, col: '#ffffff', life: 52, g: 0.01, trail: false });
+    for (let i = -3; i <= 3; i++) {
+      const a = Math.PI * 0.5 + i * 0.22;
+      state.sparks.push({ x, y, vx: Math.cos(a) * 0.95, vy: Math.sin(a) * 0.95, col: '#ff4d6d', life: 50, g: 0.012, trail: false });
+    }
+    return;
+  }
+
+  if (shape === 'heart') {
+    for (let i = 0; i < 36; i++) {
+      const t = (i / 36) * Math.PI * 2;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      state.sparks.push({ x, y, vx: hx * 0.11, vy: hy * 0.11, col: pickcol(colmix), life: 52 + Math.random() * 12, g: 0.016, trail: true });
+    }
+    return;
+  }
+
   for (let i = 0; i < cnt; i++) {
     const a = shape === 'ring' ? (i / cnt) * Math.PI * 2 : Math.random() * Math.PI * 2;
     let spd = shape === 'ring' ? (big ? 2.2 : 1.7) : 0.5 + Math.random() * (big ? 2.7 : 2.0);
+    if (shape === 'willow') spd *= 0.85;
     state.sparks.push({
       x,
       y,
       vx: Math.cos(a) * spd,
       vy: Math.sin(a) * spd,
-      col: pickcol(colmix),
-      life: 42 + Math.floor(Math.random() * 24),
-      g: 0.028,
-      trail: Math.random() > 0.45,
+      col: shape === 'willow' ? '#ffd166' : pickcol(colmix),
+      life: (shape === 'willow' ? 68 : 42) + Math.floor(Math.random() * 24),
+      g: shape === 'willow' ? 0.042 : 0.028,
+      trail: shape === 'willow' || Math.random() > 0.45,
       crackle: big && Math.random() < 0.25,
     });
   }
