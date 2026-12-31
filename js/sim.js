@@ -57,11 +57,35 @@ export function spawnexplosion(x, y, colmix, shape, big) {
   }
 }
 
-export function updatesim() {
+export function igniteprop(p, setstatus) {
+  if (p.state === 'lit' || p.state === 'spent') return;
+  if (Math.random() * 100 < state.dudpct && p.state !== 'dud') {
+    p.state = 'dud';
+    for (let i = 0; i < 5; i++) {
+      state.smokes.push({ x: p.x, y: p.y - 6, vx: (Math.random() - 0.5) * 0.4, vy: -0.35, life: 30 });
+    }
+    if (setstatus) setstatus('oof that one was a dud lol (click again)');
+    return;
+  }
+  p.state = 'lit';
+  p.timer = 8;
+}
+
+export function updatesim(setstatus) {
   state.tick++;
   if (state.skyflash > 0) state.skyflash = Math.max(0, state.skyflash - 0.02);
   if (state.shakepow > 0.1) state.shakepow *= 0.84;
   else state.shakepow = 0;
+  for (const p of state.props) {
+    if (p.state !== 'lit') continue;
+    p.timer--;
+    if (p.type === 'rocket' && p.timer <= 0) {
+      p.state = 'spent';
+      state.scorches.push(p.x);
+      state.shells.push({ x: p.x, y: p.y - 10, vx: (Math.random() - 0.5) * 0.6 + state.windval * 0.04, vy: -3.5 - Math.random() * 0.7, col: p.col, shape: p.shape, big: false, life: 36 + Math.floor(Math.random() * 14) });
+    }
+  }
+
   for (let i = state.shells.length - 1; i >= 0; i--) {
     const s = state.shells[i];
     s.x += s.vx + state.windval * 0.015;

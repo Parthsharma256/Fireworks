@@ -1,6 +1,6 @@
 import { cw, ch, ledgey, state } from './config.js';
 import { initscene } from './scene.js';
-import { spawnexplosion, updatesim } from './sim.js';
+import { spawnexplosion, igniteprop, updatesim } from './sim.js';
 import { drawframe } from './render.js';
 
 const cvs = document.getElementById('skycvs');
@@ -24,7 +24,12 @@ cvs.addEventListener('pointerdown', (ev) => {
   const pt = cvspt(ev);
   if (state.curtool === 'light') {
     let hit = false;
-
+    for (const p of state.props) {
+      if (Math.hypot(p.x - pt.x, p.y - 6 - pt.y) < 14) {
+        igniteprop(p, setstatus);
+        hit = true;
+      }
+    }
     if (!hit && pt.y < ledgey - 10) {
       spawnexplosion(pt.x, pt.y, state.curcol, state.curshape, false);
       setstatus('boom!!');
@@ -65,7 +70,7 @@ document.querySelectorAll('#toolgrid .tbtn').forEach((b) => {
 });
 
 function loop() {
-  updatesim();
+  updatesim(setstatus);
   drawframe(ctx);
   requestAnimationFrame(loop);
 }

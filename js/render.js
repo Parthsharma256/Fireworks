@@ -47,6 +47,26 @@ export function drawframe(ctx) {
     ctx.fillStyle = '#18191f';
     ctx.fillRect(sc - 4, ledgey, 8, 3);
   }
+  for (const p of state.props) {
+    const x = p.x;
+    const y = p.y;
+    if (p.state === 'spent') continue;
+    if (p.type === 'rocket') {
+      ctx.fillStyle = '#4a8f68';
+      ctx.fillRect(x - 2, y - 7, 5, 7);
+      ctx.fillStyle = '#8b5a2b';
+      ctx.fillRect(x, y - 12, 1, 7);
+      ctx.fillStyle = '#d93829';
+      ctx.fillRect(x - 2, y - 17, 5, 6);
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(x - 1, y - 19, 3, 2);
+    }
+    if (p.state === 'dud') {
+      ctx.fillStyle = '#cccccc';
+      ctx.fillRect(x - 1, y - 21, 3, 1);
+    }
+  }
+
   for (const sm of state.smokes) {
     if ((sm.life & 1) === 0) {
       ctx.fillStyle = '#6c758d';
