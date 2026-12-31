@@ -45,7 +45,8 @@ Try on : https://fireworks-ten-phi.vercel.app
 
 - ai usage 30-40% (at max)
 - ai was used to mostly solve bugs and for html canvas!
+- 
 **where exactly ai was used**
-- shooting alot of crackers at once destroyed the audio so to fix that ai was used
-- after the crackers explode loop to remove the particles kept breaking (either ignoring some particles or just straight up crashing) so ai was used to fix that
+- shooting alot of crackers at once destroyed the audio, so to fix that ai was used
+- after the crackers exploded, loop to remove the particles kept breaking (either ignoring some particles or just straight up crashing) so ai was used to fix that
 - biggest ai use , since i don't have a laptop the whole webapp tested on desktop was done by gemini and also adding the keyboard shortcuts!
