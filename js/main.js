@@ -174,6 +174,65 @@ document.getElementById('mwipe').addEventListener('click', () => {
 document.getElementById('mpng').addEventListener('click', () => savepng(cvs, setstatus));
 document.getElementById('mshare').addEventListener('click', () => copyshare(setstatus));
 
+function focuswin(el) {
+  state.topz++;
+  el.style.zIndex = state.topz;
+  document.querySelectorAll('.win').forEach((w) => w.classList.toggle('inactive', w !== el));
+}
+
+document.getElementById('mhelp').addEventListener('click', () => {
+  const el = document.getElementById('winnote');
+  el.classList.remove('hidden');
+  focuswin(el);
+});
+
+document.querySelectorAll('.win').forEach((w) => {
+  w.addEventListener('pointerdown', () => focuswin(w));
+});
+
+document.querySelectorAll('.xbtn[data-close]').forEach((b) => {
+  b.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    document.getElementById(b.dataset.close).classList.add('hidden');
+  });
+});
+
+document.getElementById('btnresetdesk').addEventListener('click', () => {
+  const pos = { wintools: [12, 22], winmain: [198, 14], winmix: [778, 26], winnote: [784, 398] };
+  Object.keys(pos).forEach((id) => {
+    const el = document.getElementById(id);
+    el.classList.remove('hidden');
+    el.style.left = pos[id][0] + 'px';
+    el.style.top = pos[id][1] + 'px';
+  });
+  focuswin(document.getElementById('winmain'));
+});
+
+let dragwin = null;
+let dox = 0;
+let doy = 0;
+document.querySelectorAll('.tbar[data-drag]').forEach((bar) => {
+  bar.addEventListener('pointerdown', (ev) => {
+    if (window.innerWidth <= 1000 || ev.target.closest('.xbtn')) return;
+    dragwin = document.getElementById(bar.dataset.drag);
+    focuswin(dragwin);
+    const r = dragwin.getBoundingClientRect();
+    dox = ev.clientX - r.left;
+    doy = ev.clientY - r.top;
+    bar.setPointerCapture(ev.pointerId);
+  });
+  bar.addEventListener('pointermove', (ev) => {
+    if (!dragwin) return;
+    const nx = Math.max(0, Math.min(window.innerWidth - 100, ev.clientX - dox));
+    const ny = Math.max(0, Math.min(window.innerHeight - 60, ev.clientY - doy));
+    dragwin.style.left = Math.round(nx / 2) * 2 + 'px';
+    dragwin.style.top = Math.round(ny / 2) * 2 + 'px';
+  });
+  bar.addEventListener('pointerup', () => {
+    dragwin = null;
+  });
+});
+
 function loop() {
   updatesim(setstatus);
   drawframe(ctx);

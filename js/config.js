@@ -19,6 +19,7 @@ export const state = {
   dudpct: 10,
   sfxon: true,
   tick: 0,
+  topz: 30,
   shakepow: 0,
   skyflash: 0,
   noiselevel: 0,

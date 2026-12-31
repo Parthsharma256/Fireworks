@@ -9,8 +9,9 @@
 <body>
 <div class="desktop" id="desktop">
   <div class="win" id="wintools">
-    <div class="tbar">
+    <div class="tbar" data-drag="wintools">
       <span>CRATE</span>
+      <div class="tbtns"><button class="xbtn" data-close="wintools">x</button></div>
     </div>
     <div class="wbody">
       <div class="tgrid" id="toolgrid">
@@ -51,8 +52,11 @@
     </div>
   </div>
   <div class="win" id="winmain">
-    <div class="tbar">
+    <div class="tbar" data-drag="winmain">
       <span>FIREWORKS</span>
+      <div class="tbtns">
+        <button class="xbtn" id="btnresetdesk" title="reset windows">o</button>
+      </div>
     </div>
     <div class="menubar">
       <button class="mbtn" id="mstarter">Starter</button>
@@ -61,6 +65,7 @@
       <button class="mbtn" id="mpng">Save PNG</button>
       <button class="mbtn" id="mshare">Share</button>
       <button class="mbtn" id="msfx">SFX:ON</button>
+      <button class="mbtn" id="mhelp">Notes</button>
     </div>
     <div class="wbody">
       <div class="stagewrap">
@@ -73,8 +78,9 @@
     </div>
   </div>
   <div class="win" id="winmix">
-    <div class="tbar">
+    <div class="tbar" data-drag="winmix">
       <span>POWDER &amp; SKY</span>
+      <div class="tbtns"><button class="xbtn" data-close="winmix">x</button></div>
     </div>
     <div class="wbody">
       <div class="grp">
@@ -112,6 +118,21 @@
         <button class="actbtn" id="btnquick">QUICK SHOT</button>
       </div>
       <button class="actbtn" id="btnrearm">RE-ARM LEDGE</button>
+    </div>
+  </div>
+  <div class="win" id="winnote">
+    <div class="tbar" data-drag="winnote">
+      <span>NOTES.TXT</span>
+      <div class="tbtns"><button class="xbtn" data-close="winnote">x</button></div>
+    </div>
+    <div class="wbody">
+      <div class="notebox">
+        <p><b>fireworks</b></p>
+        <p>drag with FUSE to link stuff on the ledge for chain reactions!!</p>
+        <p>sometimes a firework is a dud lol just light it again</p>
+        <p>too many mortars wakes up the neighbors</p>
+        <p>space = light all, r = re-arm, c = quick shot</p>
+      </div>
     </div>
   </div>
 </div>
