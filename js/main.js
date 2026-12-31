@@ -3,6 +3,7 @@ import { initscene } from './scene.js';
 import { spawnexplosion, igniteprop, ignitefuseat, launchall, rearmledge, updatesim } from './sim.js';
 import { drawframe } from './render.js';
 import { playwhistle } from './audio.js';
+import { loadstarter, loadfinale, savestate, loadstate } from './presets.js';
 
 const cvs = document.getElementById('skycvs');
 const ctx = cvs.getContext('2d');
@@ -55,10 +56,10 @@ cvs.addEventListener('pointerdown', (ev) => {
     const idx = state.props.findIndex((p) => Math.hypot(p.x - pt.x, p.y - 6 - pt.y) < 16);
     if (idx >= 0) {
       const gone = state.props.splice(idx, 1)[0];
-      setstatus('removed ' + gone.type);
+      setstatus('removed ' + gone.type); savestate();
     } else {
       const fi = state.fuses.findIndex((f) => f.pts.some((q) => Math.hypot(q.x - pt.x, q.y - pt.y) < 12));
-      if (fi >= 0) { state.fuses.splice(fi, 1); setstatus('removed fuse'); }
+      if (fi >= 0) { state.fuses.splice(fi, 1); setstatus('removed fuse'); savestate(); }
     }
     return;
   }
@@ -66,6 +67,7 @@ cvs.addEventListener('pointerdown', (ev) => {
   state.props.push({ type: state.curtool, x: px, y: ledgey, col: state.curcol, shape: state.curshape, state: 'ready', timer: 0 });
   if (state.props.length > 28) state.props.shift();
   setstatus('put a ' + state.curtool + ' on the ledge');
+  savestate();
 });
 
 cvs.addEventListener('pointermove', (ev) => {
@@ -81,7 +83,7 @@ cvs.addEventListener('pointermove', (ev) => {
 cvs.addEventListener('pointerup', () => {
   if (drawingfuse) {
     if (drawingfuse.pts.length < 2) state.fuses.pop();
-    else { setstatus('wired fuse!!'); }
+    else { setstatus('wired fuse!!'); savestate(); }
     drawingfuse = null;
   }
 });
@@ -92,7 +94,7 @@ cvs.addEventListener('contextmenu', (ev) => {
   const idx = state.props.findIndex((p) => Math.hypot(p.x - pt.x, p.y - 6 - pt.y) < 16);
   if (idx >= 0) {
     state.props.splice(idx, 1);
-    setstatus('removed it');
+    setstatus('removed it'); savestate();
   }
 });
 
@@ -126,11 +128,13 @@ document.querySelectorAll('#shapechips .chip').forEach((b) => {
 document.getElementById('slwind').addEventListener('input', (ev) => {
   state.windval = parseInt(ev.target.value, 10);
   document.getElementById('lblwind').textContent = state.windval;
+  savestate();
 });
 
 document.getElementById('sldud').addEventListener('input', (ev) => {
   state.dudpct = parseInt(ev.target.value, 10);
   document.getElementById('lbldud').textContent = state.dudpct + '%';
+  savestate();
 });
 
 document.getElementById('btnlaunchall').addEventListener('click', () => launchall(setstatus));
@@ -158,6 +162,16 @@ document.getElementById('msfx').addEventListener('click', (ev) => {
   ev.target.textContent = state.sfxon ? 'SFX:ON' : 'SFX:OFF';
 });
 
+document.getElementById('mstarter').addEventListener('click', () => loadstarter(setstatus));
+document.getElementById('mfinale').addEventListener('click', () => loadfinale(setstatus));
+document.getElementById('mwipe').addEventListener('click', () => {
+  state.props = [];
+  state.fuses = [];
+  state.scorches = [];
+  setstatus('wiped the rooftop!', true);
+  savestate();
+});
+
 function loop() {
   updatesim(setstatus);
   drawframe(ctx);
@@ -166,6 +180,7 @@ function loop() {
 
 window.onload = function () {
   initscene();
+  if (!loadstate()) loadstarter(setstatus);
   document.getElementById('slwind').value = state.windval;
   document.getElementById('lblwind').textContent = state.windval;
   document.getElementById('sldud').value = state.dudpct;
