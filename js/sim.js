@@ -68,10 +68,11 @@ export function igniteprop(p, setstatus) {
     return;
   }
   p.state = 'lit';
-  p.timer = p.type === 'fountain' ? 140 : (p.type === 'chakri' ? 130 : 12);
+  p.timer = p.type === 'fountain' ? 140 : (p.type === 'chakri' ? 130 : (p.type === 'roman' ? 90 : 12));
+  p.shots = p.type === 'roman' ? 5 : 1;
   p.cx = p.x;
   p.cvx = (Math.random() > 0.5 ? 1 : -1) * 1.4;
-  if (p.type === 'rocket') {
+  if (p.type === 'rocket' || p.type === 'mortar') {
     p.timer = 8;
   }
 }
@@ -88,6 +89,10 @@ export function updatesim(setstatus) {
       p.state = 'spent';
       state.scorches.push(p.x);
       state.shells.push({ x: p.x, y: p.y - 10, vx: (Math.random() - 0.5) * 0.6 + state.windval * 0.04, vy: -3.5 - Math.random() * 0.7, col: p.col, shape: p.shape, big: false, life: 36 + Math.floor(Math.random() * 14) });
+    } else if (p.type === 'mortar' && p.timer <= 0) {
+      p.state = 'spent';
+      state.scorches.push(p.x);
+      state.shells.push({ x: p.x, y: p.y - 8, vx: (Math.random() - 0.5) * 0.3, vy: -4.1 - Math.random() * 0.5, col: p.col, shape: p.shape, big: true, life: 38 + Math.floor(Math.random() * 10) });
     } else if (p.type === 'fountain') {
       if (state.tick % 2 === 0) {
         for (let k = 0; k < 3; k++) {
@@ -103,6 +108,12 @@ export function updatesim(setstatus) {
         state.sparks.push({ x: p.cx, y: ledgey - 3, vx: Math.cos(a) * 2.0, vy: Math.sin(a) * 0.8 - 0.5, col: pickcol(p.col), life: 18 + Math.random() * 10, g: 0.04, trail: false });
       }
       if (p.timer <= 0) { p.state = 'spent'; state.scorches.push(Math.round(p.cx)); }
+    } else if (p.type === 'roman') {
+      if (p.timer % 16 === 0 && p.shots > 0) {
+        p.shots--;
+        state.shells.push({ x: p.x, y: p.y - 12, vx: (Math.random() - 0.5) * 1.2, vy: -3.1 - Math.random() * 0.6, col: p.col, shape: 'ring', big: false, life: 28 + Math.floor(Math.random() * 10) });
+      }
+      if (p.timer <= 0) { p.state = 'spent'; state.scorches.push(p.x); }
     }
   }
 

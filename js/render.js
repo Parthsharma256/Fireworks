@@ -72,6 +72,19 @@ export function drawframe(ctx) {
       ctx.fillRect(x - 3, y - 5, 6, 5);
       ctx.fillStyle = '#b82222';
       ctx.fillRect(x - 1, y - 4, 2, 3);
+    } else if (p.type === 'roman') {
+      ctx.fillStyle = '#457b9d';
+      ctx.fillRect(x - 2, y - 13, 4, 13);
+      ctx.fillStyle = '#e63946';
+      ctx.fillRect(x - 2, y - 10, 4, 2);
+      ctx.fillRect(x - 2, y - 5, 4, 2);
+    } else if (p.type === 'mortar') {
+      ctx.fillStyle = '#222222';
+      ctx.fillRect(x - 5, y - 2, 10, 2);
+      ctx.fillStyle = '#444857';
+      ctx.fillRect(x - 3, y - 12, 6, 10);
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(x - 2, y - 12, 4, 2);
     }
     if (p.state === 'dud') {
       ctx.fillStyle = '#cccccc';
