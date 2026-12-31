@@ -2,6 +2,7 @@ import { cw, ch, ledgey, state } from './config.js';
 import { initscene } from './scene.js';
 import { spawnexplosion, igniteprop, ignitefuseat, launchall, rearmledge, updatesim } from './sim.js';
 import { drawframe } from './render.js';
+import { playwhistle } from './audio.js';
 
 const cvs = document.getElementById('skycvs');
 const ctx = cvs.getContext('2d');
@@ -134,6 +135,7 @@ document.getElementById('sldud').addEventListener('input', (ev) => {
 
 document.getElementById('btnlaunchall').addEventListener('click', () => launchall(setstatus));
 document.getElementById('btnquick').addEventListener('click', () => {
+  playwhistle();
   state.shells.push({ x: 40 + Math.random() * (cw - 80), y: ledgey - 8, vx: (Math.random() - 0.5) * 0.8, vy: -3.8 - Math.random() * 0.6, col: state.curcol, shape: state.curshape, big: Math.random() > 0.5, life: 36 });
   setstatus('fired one!!');
 });
@@ -146,8 +148,14 @@ document.addEventListener('keydown', (ev) => {
   } else if (ev.key === 'r' || ev.key === 'R') {
     rearmledge(setstatus);
   } else if (ev.key === 'c' || ev.key === 'C') {
+    playwhistle();
     state.shells.push({ x: 40 + Math.random() * (cw - 80), y: ledgey - 8, vx: 0, vy: -3.9, col: state.curcol, shape: state.curshape, big: true, life: 36 });
   }
+});
+
+document.getElementById('msfx').addEventListener('click', (ev) => {
+  state.sfxon = !state.sfxon;
+  ev.target.textContent = state.sfxon ? 'SFX:ON' : 'SFX:OFF';
 });
 
 function loop() {
