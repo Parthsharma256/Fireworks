@@ -1,4 +1,4 @@
-import { ledgey, state } from './config.js';
+import { cw, ch, ledgey, state } from './config.js';
 import { resetpigeon } from './scene.js';
 
 export function savestate() {
@@ -73,6 +73,16 @@ export function loadfinale(setstatus) {
 
 export function loadstate() {
   try {
+    if (location.hash && location.hash.startsWith('#fw=')) {
+      const d = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(4)))));
+      if (d && Array.isArray(d.p)) {
+        state.props = d.p.map((a) => ({ type: a[0], x: a[1], y: ledgey, col: a[2], shape: a[3], state: 'ready', timer: 0 }));
+        state.fuses = (d.f || []).map((pts) => ({ pts, lit: false, burn: 0 }));
+        return true;
+      }
+    }
+  } catch (e) {}
+  try {
     const raw = localStorage.getItem('fireworks_v1');
     if (raw) {
       const d = JSON.parse(raw);
@@ -86,4 +96,50 @@ export function loadstate() {
     }
   } catch (e) {}
   return false;
+}
+
+function fallbackcopy(str, setstatus) {
+  const ta = document.createElement('textarea');
+  ta.value = str;
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+  } catch (e) {}
+  document.body.removeChild(ta);
+  setstatus('copied share link!!', true);
+}
+
+export function copyshare(setstatus) {
+  const compact = {
+    p: state.props.map((p) => [p.type, p.x, p.col, p.shape]),
+    f: state.fuses.map((f) => f.pts),
+  };
+  const hash = '#fw=' + btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
+  try {
+    history.replaceState(null, '', hash);
+  } catch (e) {}
+  const url = location.href.split('#')[0] + hash;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard
+      .writeText(url)
+      .then(() => setstatus('copied share link!!', true))
+      .catch(() => fallbackcopy(url, setstatus));
+  } else {
+    fallbackcopy(url, setstatus);
+  }
+}
+
+export function savepng(cvs, setstatus) {
+  const out = document.createElement('canvas');
+  out.width = cw * 3;
+  out.height = ch * 3;
+  const ox = out.getContext('2d');
+  ox.imageSmoothingEnabled = false;
+  ox.drawImage(cvs, 0, 0, out.width, out.height);
+  const a = document.createElement('a');
+  a.download = 'fireworks.png';
+  a.href = out.toDataURL('image/png');
+  a.click();
+  setstatus('saved fireworks.png!', true);
 }

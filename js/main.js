@@ -3,7 +3,7 @@ import { initscene } from './scene.js';
 import { spawnexplosion, igniteprop, ignitefuseat, launchall, rearmledge, updatesim } from './sim.js';
 import { drawframe } from './render.js';
 import { playwhistle } from './audio.js';
-import { loadstarter, loadfinale, savestate, loadstate } from './presets.js';
+import { loadstarter, loadfinale, savestate, loadstate, copyshare, savepng } from './presets.js';
 
 const cvs = document.getElementById('skycvs');
 const ctx = cvs.getContext('2d');
@@ -171,6 +171,8 @@ document.getElementById('mwipe').addEventListener('click', () => {
   setstatus('wiped the rooftop!', true);
   savestate();
 });
+document.getElementById('mpng').addEventListener('click', () => savepng(cvs, setstatus));
+document.getElementById('mshare').addEventListener('click', () => copyshare(setstatus));
 
 function loop() {
   updatesim(setstatus);
