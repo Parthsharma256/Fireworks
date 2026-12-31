@@ -1,14 +1,21 @@
 import { cw, ch, ledgey, state } from './config.js';
 import { initscene } from './scene.js';
-import { spawnexplosion, igniteprop, ignitefuseat, updatesim } from './sim.js';
+import { spawnexplosion, igniteprop, ignitefuseat, launchall, rearmledge, updatesim } from './sim.js';
 import { drawframe } from './render.js';
 
 const cvs = document.getElementById('skycvs');
 const ctx = cvs.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 
-function setstatus(txt) {
+let flashid = null;
+function setstatus(txt, flash) {
   document.getElementById('smsg').textContent = txt;
+  if (flash) {
+    const sb = document.getElementById('sbar');
+    sb.classList.add('flash');
+    clearTimeout(flashid);
+    flashid = setTimeout(() => sb.classList.remove('flash'), 260);
+  }
 }
 
 function cvspt(ev) {
@@ -115,6 +122,34 @@ document.querySelectorAll('#shapechips .chip').forEach((b) => {
   });
 });
 
+document.getElementById('slwind').addEventListener('input', (ev) => {
+  state.windval = parseInt(ev.target.value, 10);
+  document.getElementById('lblwind').textContent = state.windval;
+});
+
+document.getElementById('sldud').addEventListener('input', (ev) => {
+  state.dudpct = parseInt(ev.target.value, 10);
+  document.getElementById('lbldud').textContent = state.dudpct + '%';
+});
+
+document.getElementById('btnlaunchall').addEventListener('click', () => launchall(setstatus));
+document.getElementById('btnquick').addEventListener('click', () => {
+  state.shells.push({ x: 40 + Math.random() * (cw - 80), y: ledgey - 8, vx: (Math.random() - 0.5) * 0.8, vy: -3.8 - Math.random() * 0.6, col: state.curcol, shape: state.curshape, big: Math.random() > 0.5, life: 36 });
+  setstatus('fired one!!');
+});
+document.getElementById('btnrearm').addEventListener('click', () => rearmledge(setstatus));
+
+document.addEventListener('keydown', (ev) => {
+  if (ev.code === 'Space') {
+    ev.preventDefault();
+    launchall(setstatus);
+  } else if (ev.key === 'r' || ev.key === 'R') {
+    rearmledge(setstatus);
+  } else if (ev.key === 'c' || ev.key === 'C') {
+    state.shells.push({ x: 40 + Math.random() * (cw - 80), y: ledgey - 8, vx: 0, vy: -3.9, col: state.curcol, shape: state.curshape, big: true, life: 36 });
+  }
+});
+
 function loop() {
   updatesim(setstatus);
   drawframe(ctx);
@@ -123,6 +158,9 @@ function loop() {
 
 window.onload = function () {
   initscene();
-  setstatus('place fireworks on the ledge and light them!!');
+  document.getElementById('slwind').value = state.windval;
+  document.getElementById('lblwind').textContent = state.windval;
+  document.getElementById('sldud').value = state.dudpct;
+  document.getElementById('lbldud').textContent = state.dudpct + '%';
   loop();
 };

@@ -93,6 +93,37 @@ export function ignitefuseat(x, y) {
   return hit;
 }
 
+export function launchall(setstatus) {
+  let n = 0;
+  for (const f of state.fuses) {
+    if (!f.lit) {
+      f.lit = true;
+      f.burn = 0;
+      n++;
+    }
+  }
+  for (const p of state.props) {
+    if (p.state === 'ready' || p.state === 'dud') {
+      igniteprop(p, setstatus);
+      n++;
+    }
+  }
+  if (n > 0) setstatus('lit everything!! stand back!!', true);
+  else setstatus('nothing left to light, hit re-arm!');
+}
+
+export function rearmledge(setstatus) {
+  for (const p of state.props) {
+    p.state = 'ready';
+    p.timer = 0;
+  }
+  for (const f of state.fuses) {
+    f.lit = false;
+    f.burn = 0;
+  }
+  setstatus('re-armed everything on the ledge!');
+}
+
 export function updatesim(setstatus) {
   state.tick++;
   if (state.skyflash > 0) state.skyflash = Math.max(0, state.skyflash - 0.02);
