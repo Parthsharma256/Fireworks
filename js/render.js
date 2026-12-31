@@ -47,6 +47,20 @@ export function drawframe(ctx) {
     ctx.fillStyle = '#18191f';
     ctx.fillRect(sc - 4, ledgey, 8, 3);
   }
+  for (const f of state.fuses) {
+    for (let i = 0; i < f.pts.length - 1; i++) {
+      const p0 = f.pts[i];
+      const p1 = f.pts[i + 1];
+      const steps = Math.max(Math.abs(p1.x - p0.x), Math.abs(p1.y - p0.y));
+      for (let k = 0; k <= steps; k++) {
+        const fx = Math.round(p0.x + (p1.x - p0.x) * (k / Math.max(1, steps)));
+        const fy = Math.round(p0.y + (p1.y - p0.y) * (k / Math.max(1, steps)));
+        ctx.fillStyle = f.burn >= 1 ? '#222' : '#d4c29a';
+        ctx.fillRect(fx, fy, 2, 2);
+      }
+    }
+  }
+
   for (const p of state.props) {
     const x = p.type === 'chakri' && p.state === 'lit' ? Math.round(p.cx) : p.x;
     const y = p.y;

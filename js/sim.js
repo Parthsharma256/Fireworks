@@ -77,11 +77,47 @@ export function igniteprop(p, setstatus) {
   }
 }
 
+export function ignitefuseat(x, y) {
+  let hit = false;
+  for (const f of state.fuses) {
+    for (const pt of f.pts) {
+      if (Math.hypot(pt.x - x, pt.y - y) < 12) {
+        if (!f.lit) {
+          f.lit = true;
+          f.burn = 0;
+          hit = true;
+        }
+      }
+    }
+  }
+  return hit;
+}
+
 export function updatesim(setstatus) {
   state.tick++;
   if (state.skyflash > 0) state.skyflash = Math.max(0, state.skyflash - 0.02);
   if (state.shakepow > 0.1) state.shakepow *= 0.84;
   else state.shakepow = 0;
+  for (const f of state.fuses) {
+    if (f.lit && f.pts.length > 1) {
+      f.burn += 0.045;
+      const idx = Math.min(f.pts.length - 1, Math.floor(f.burn * (f.pts.length - 1)));
+      const pt = f.pts[idx];
+      if (state.tick % 2 === 0) {
+        state.sparks.push({ x: pt.x, y: pt.y, vx: (Math.random() - 0.5) * 1.2, vy: -0.8 - Math.random() * 0.8, col: '#ffd166', life: 12, g: 0.06, trail: false });
+      }
+      for (const p of state.props) {
+        if ((p.state === 'ready' || p.state === 'dud') && Math.hypot(p.x - pt.x, p.y - pt.y) < 10) {
+          igniteprop(p, setstatus);
+        }
+      }
+      if (f.burn >= 1) {
+        f.lit = false;
+        f.burn = 1;
+      }
+    }
+  }
+
   for (const p of state.props) {
     if (p.state !== 'lit') continue;
     p.timer--;

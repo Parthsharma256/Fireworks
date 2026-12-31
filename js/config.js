@@ -21,6 +21,7 @@ export const state = {
   shakepow: 0,
   skyflash: 0,
   props: [],
+  fuses: [],
   shells: [],
   sparks: [],
   smokes: [],
