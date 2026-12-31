@@ -48,7 +48,7 @@ export function drawframe(ctx) {
     ctx.fillRect(sc - 4, ledgey, 8, 3);
   }
   for (const p of state.props) {
-    const x = p.x;
+    const x = p.type === 'chakri' && p.state === 'lit' ? Math.round(p.cx) : p.x;
     const y = p.y;
     if (p.state === 'spent') continue;
     if (p.type === 'rocket') {
@@ -60,6 +60,18 @@ export function drawframe(ctx) {
       ctx.fillRect(x - 2, y - 17, 5, 6);
       ctx.fillStyle = '#ffd166';
       ctx.fillRect(x - 1, y - 19, 3, 2);
+    } else if (p.type === 'fountain') {
+      ctx.fillStyle = '#264653';
+      ctx.fillRect(x - 4, y - 5, 8, 5);
+      ctx.fillStyle = '#2a9d8f';
+      ctx.fillRect(x - 3, y - 9, 6, 4);
+      ctx.fillStyle = '#ffbe0b';
+      ctx.fillRect(x - 1, y - 11, 2, 2);
+    } else if (p.type === 'chakri') {
+      ctx.fillStyle = '#e9c46a';
+      ctx.fillRect(x - 3, y - 5, 6, 5);
+      ctx.fillStyle = '#b82222';
+      ctx.fillRect(x - 1, y - 4, 2, 3);
     }
     if (p.state === 'dud') {
       ctx.fillStyle = '#cccccc';

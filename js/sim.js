@@ -1,4 +1,4 @@
-import { ch, state, pickcol } from './config.js';
+import { cw, ch, ledgey, state, pickcol } from './config.js';
 
 export function spawnexplosion(x, y, colmix, shape, big) {
   const cnt = big ? 76 : 48;
@@ -68,7 +68,12 @@ export function igniteprop(p, setstatus) {
     return;
   }
   p.state = 'lit';
-  p.timer = 8;
+  p.timer = p.type === 'fountain' ? 140 : (p.type === 'chakri' ? 130 : 12);
+  p.cx = p.x;
+  p.cvx = (Math.random() > 0.5 ? 1 : -1) * 1.4;
+  if (p.type === 'rocket') {
+    p.timer = 8;
+  }
 }
 
 export function updatesim(setstatus) {
@@ -83,6 +88,21 @@ export function updatesim(setstatus) {
       p.state = 'spent';
       state.scorches.push(p.x);
       state.shells.push({ x: p.x, y: p.y - 10, vx: (Math.random() - 0.5) * 0.6 + state.windval * 0.04, vy: -3.5 - Math.random() * 0.7, col: p.col, shape: p.shape, big: false, life: 36 + Math.floor(Math.random() * 14) });
+    } else if (p.type === 'fountain') {
+      if (state.tick % 2 === 0) {
+        for (let k = 0; k < 3; k++) {
+          state.sparks.push({ x: p.x, y: p.y - 8, vx: (Math.random() - 0.5) * 1.3 + state.windval * 0.04, vy: -2.0 - Math.random() * 1.6, col: pickcol(p.col), life: 26 + Math.random() * 16, g: 0.06, trail: false });
+        }
+      }
+      if (p.timer <= 0) { p.state = 'spent'; state.scorches.push(p.x); }
+    } else if (p.type === 'chakri') {
+      p.cx += p.cvx;
+      if (p.cx < 20 || p.cx > cw - 20) p.cvx *= -1;
+      for (let k = 0; k < 2; k++) {
+        const a = state.tick * 0.6 + k * 3.14;
+        state.sparks.push({ x: p.cx, y: ledgey - 3, vx: Math.cos(a) * 2.0, vy: Math.sin(a) * 0.8 - 0.5, col: pickcol(p.col), life: 18 + Math.random() * 10, g: 0.04, trail: false });
+      }
+      if (p.timer <= 0) { p.state = 'spent'; state.scorches.push(Math.round(p.cx)); }
     }
   }
 
