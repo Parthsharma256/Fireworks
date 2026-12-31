@@ -97,6 +97,24 @@ document.querySelectorAll('#toolgrid .tbtn').forEach((b) => {
   });
 });
 
+document.querySelectorAll('#colchips .chip').forEach((b) => {
+  b.addEventListener('click', () => {
+    state.curcol = b.dataset.col;
+    document.querySelectorAll('#colchips .chip').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+    setstatus('color: ' + state.curcol);
+  });
+});
+
+document.querySelectorAll('#shapechips .chip').forEach((b) => {
+  b.addEventListener('click', () => {
+    state.curshape = b.dataset.shape;
+    document.querySelectorAll('#shapechips .chip').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+    setstatus('burst: ' + state.curshape);
+  });
+});
+
 function loop() {
   updatesim(setstatus);
   drawframe(ctx);

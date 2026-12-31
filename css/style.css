@@ -140,3 +140,45 @@ html,body{
   line-height:1.3;
   color:#222222;
 }
+#winmix{
+  left:778px;
+  top:26px;
+  width:214px;
+  z-index:22;
+}
+.grp{margin-bottom:8px}
+.grp:last-child{margin-bottom:0}
+.glbl{
+  display:flex;
+  justify-content:space-between;
+  font-size:10px;
+  font-weight:700;
+  margin-bottom:3px;
+}
+.crow{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:3px;
+}
+.chip{
+  background:var(--gray);
+  border-top:2px solid var(--light);
+  border-left:2px solid var(--light);
+  border-right:2px solid var(--dark);
+  border-bottom:2px solid var(--dark);
+  padding:3px 2px;
+  font-family:inherit;
+  font-size:10px;
+  font-weight:700;
+  cursor:pointer;
+  color:var(--dark);
+  text-align:center;
+}
+.chip.active{
+  background:var(--navy);
+  color:#ffffff;
+  border-top:2px solid var(--dark);
+  border-left:2px solid var(--dark);
+  border-right:2px solid var(--light);
+  border-bottom:2px solid var(--light);
+}
