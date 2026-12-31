@@ -17,6 +17,7 @@ export const state = {
   curshape: 'star',
   windval: 1,
   dudpct: 10,
+  sfxon: true,
   tick: 0,
   shakepow: 0,
   skyflash: 0,
