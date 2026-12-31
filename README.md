@@ -39,3 +39,9 @@ Try on : https://fireworks-ten-phi.vercel.app
 - **`Space`:** light all (`LIGHT ALL!!`)
 - **`R`:** re-arm the ledge (`RE-ARM LEDGE`)
 - **`C`:** fire a quick shot (`QUICK SHOT`)
+
+
+## AI declaration 
+
+- ai usage 30-40% (at max)
+- ai was used to mostly solve bugs and for html canvas!
