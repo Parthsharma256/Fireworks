@@ -1,11 +1,13 @@
 import { cw, ch, ledgey, state, pickcol } from './config.js';
 import { playboom, playwhistle, playhiss } from './audio.js';
+import { addnoise } from './scene.js';
 
-export function spawnexplosion(x, y, colmix, shape, big) {
+export function spawnexplosion(x, y, colmix, shape, big, setstatus) {
   const cnt = big ? 76 : 48;
   state.skyflash = Math.min(0.55, state.skyflash + (big ? 0.35 : 0.2));
   state.shakepow = Math.min(8, state.shakepow + (big ? 5 : 2.5));
   playboom(big ? 2 : 1);
+  addnoise(big ? 8 : 4, setstatus);
 
   for (let i = 0; i < 5; i++) {
     state.smokes.push({
@@ -134,6 +136,15 @@ export function updatesim(setstatus) {
   if (state.skyflash > 0) state.skyflash = Math.max(0, state.skyflash - 0.02);
   if (state.shakepow > 0.1) state.shakepow *= 0.84;
   else state.shakepow = 0;
+  if (state.noiselevel > 0) state.noiselevel = Math.max(0, state.noiselevel - 0.05);
+  if (state.complainttimer > 0) state.complainttimer--;
+
+  if (state.pigeon.scared && !state.pigeon.gone) {
+    state.pigeon.x += state.pigeon.vx;
+    state.pigeon.y += state.pigeon.vy + Math.sin(state.tick * 0.4) * 0.3;
+    if (state.pigeon.x < -12 || state.pigeon.y < -12) state.pigeon.gone = true;
+  }
+
   for (const f of state.fuses) {
     if (f.lit && f.pts.length > 1) {
       f.burn += 0.045;
@@ -204,7 +215,7 @@ export function updatesim(setstatus) {
       state.sparks.push({ x: s.x, y: s.y, vx: (Math.random() - 0.5) * 0.3, vy: 0.3, col: '#ffd166', life: 12, g: 0.02, trail: false });
     }
     if (s.life <= 0 || s.vy >= 0.2) {
-      spawnexplosion(s.x, s.y, s.col, s.shape, s.big);
+      spawnexplosion(s.x, s.y, s.col, s.shape, s.big, setstatus);
       state.shells.splice(i, 1);
     }
   }

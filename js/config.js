@@ -21,6 +21,11 @@ export const state = {
   tick: 0,
   shakepow: 0,
   skyflash: 0,
+  noiselevel: 0,
+  complainttimer: 0,
+  complaintmsg: '',
+  complaintx: 80,
+  complainty: 120,
   props: [],
   fuses: [],
   shells: [],
@@ -29,6 +34,7 @@ export const state = {
   scorches: [],
   stars: [],
   buildings: [],
+  pigeon: { x: 232, y: 125, vx: 0, vy: 0, scared: false, gone: false },
 };
 
 export function pickcol(mix) {

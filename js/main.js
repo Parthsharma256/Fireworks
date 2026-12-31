@@ -46,7 +46,7 @@ cvs.addEventListener('pointerdown', (ev) => {
       }
     }
     if (!hit && pt.y < ledgey - 10) {
-      spawnexplosion(pt.x, pt.y, state.curcol, state.curshape, false);
+      spawnexplosion(pt.x, pt.y, state.curcol, state.curshape, false, setstatus);
       setstatus('boom!!');
     }
     return;

@@ -28,3 +28,31 @@ export function initscene() {
     }
   });
 }
+
+export function resetpigeon() {
+  state.pigeon = { x: 232, y: 125, vx: 0, vy: 0, scared: false, gone: false };
+}
+
+export function addnoise(amt, setstatus) {
+  state.noiselevel += amt;
+  if (!state.pigeon.scared && amt >= 4) {
+    state.pigeon.scared = true;
+    state.pigeon.vx = -1.3;
+    state.pigeon.vy = -1.2;
+    if (setstatus) setstatus('u scared the pigeon off the antenna lol');
+  }
+  if (state.noiselevel > 28 && state.complainttimer <= 0) {
+    state.noiselevel = 10;
+    state.complainttimer = 150;
+    const b = state.buildings[1 + Math.floor(Math.random() * 4)];
+    const w = b.wins[Math.floor(Math.random() * b.wins.length)];
+    if (w) {
+      w.on = true;
+      w.angry = true;
+      state.complaintx = Math.max(36, Math.min(cw - 44, w.x));
+      state.complainty = w.y - 6;
+    }
+    const msgs = ['bro its 2am!!', 'shhhh!!', 'my dog is barking!!', 'go to sleep!!'];
+    state.complaintmsg = msgs[Math.floor(Math.random() * msgs.length)];
+  }
+}

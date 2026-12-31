@@ -36,6 +36,29 @@ export function drawframe(ctx) {
       }
     }
   }
+  ctx.fillStyle = '#252b3b';
+  ctx.fillRect(228, 126, 2, 40);
+  ctx.fillRect(222, 128, 14, 1);
+  ctx.fillRect(225, 133, 8, 1);
+  if (!state.pigeon.gone) {
+    const px = Math.round(state.pigeon.x);
+    const py = Math.round(state.pigeon.y);
+    ctx.fillStyle = '#b0bac9';
+    ctx.fillRect(px, py, 4, 3);
+    ctx.fillRect(px - 1, py - 1, 2, 2);
+    if (state.pigeon.scared && (state.tick & 4)) {
+      ctx.fillRect(px + 1, py - 3, 3, 2);
+    }
+  }
+
+  if (state.complainttimer > 0) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(state.complaintx - 32, state.complainty - 11, 74, 11);
+    ctx.fillStyle = '#111111';
+    ctx.font = 'bold 7px monospace';
+    ctx.fillText(state.complaintmsg, state.complaintx - 29, state.complainty - 3);
+  }
+
 
   ctx.fillStyle = '#3c3f4a';
   ctx.fillRect(0, ledgey, cw, ch - ledgey);
